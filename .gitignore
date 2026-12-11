@@ -1,0 +1,9 @@
+# Whitelist: only the public code is ever tracked. datos/ (personal data), docs/ (private notes) and agent files stay out.
+/*
+!/extension/
+!/app/
+!/web/
+!/README.md
+!/SECURITY.md
+!/LICENSE
+!/.gitignore

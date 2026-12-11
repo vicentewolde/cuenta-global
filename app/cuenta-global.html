@@ -1,0 +1,683 @@
+<meta name="claude:viewport-fit-sides" content="cover">
+<title>Cuenta global</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Libreta de cuentas: una columna angosta pensada para el teléfono; resumen arriba, lista debajo. */
+:root{
+  --bg:#f2f4f8; --surface:#ffffff; --line:#d9dee8; --fg:#131c33; --muted:#5b6680;
+  --accent:#2f4bd8; --accent-fg:#ffffff; --charge:#9a5b00; --charge-bg:#fdf1d8;
+  --alert:#b3261e; --alert-bg:#fde8e6; --ok:#17694a; --ok-bg:#e1f3ea;
+  --sans:"Figtree",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --bg:#0f1320; --surface:#181d2e; --line:#2b3350; --fg:#e9ecf5; --muted:#9aa4c0;
+  --accent:#8ea0ff; --accent-fg:#0f1320; --charge:#f2c14e; --charge-bg:#3a2e10;
+  --alert:#ff8a80; --alert-bg:#3d1a18; --ok:#7fd6ad; --ok-bg:#143326; color-scheme:dark } }
+:root[data-theme="dark"]{
+  --bg:#0f1320; --surface:#181d2e; --line:#2b3350; --fg:#e9ecf5; --muted:#9aa4c0;
+  --accent:#8ea0ff; --accent-fg:#0f1320; --charge:#f2c14e; --charge-bg:#3a2e10;
+  --alert:#ff8a80; --alert-bg:#3d1a18; --ok:#7fd6ad; --ok-bg:#143326; color-scheme:dark }
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--fg);font-family:var(--sans);font-size:16px;line-height:1.45}
+.wrap{max-width:720px;margin:0 auto;padding-block:20px 48px;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));
+  display:flex;flex-direction:column;gap:18px}
+header{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+h1{font-size:1.5rem;font-weight:700;margin:0;letter-spacing:-.01em;flex:1;min-width:0}
+h2{font-size:1.05rem;margin:0;font-weight:600;text-wrap:balance}
+p{margin:0}
+.muted{color:var(--muted);font-size:.9rem}
+.sync{font-size:.8rem;color:var(--muted)}
+button,select,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:9px 14px;font-weight:600}
+button.primary{background:var(--accent);color:var(--accent-fg);border-color:var(--accent)}
+button.danger{color:var(--alert);border-color:var(--alert)}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+input,select,textarea{width:100%;border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:9px 10px}
+label{display:flex;flex-direction:column;gap:4px;font-size:.85rem;font-weight:600;color:var(--muted);min-width:0}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:18px;display:flex;flex-direction:column;gap:14px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.err{color:var(--alert);font-weight:600;font-size:.9rem}
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+@media(min-width:560px){.stats{grid-template-columns:repeat(4,1fr)}}
+.stat{border-top:2px solid var(--fg);padding-top:8px;min-width:0}
+.stat b{display:block;font-family:var(--mono);font-size:1.15rem;font-weight:500;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.stat span{font-size:.8rem;color:var(--muted)}
+.alerts{display:flex;flex-direction:column;gap:6px}
+.alert{background:var(--alert-bg);color:var(--alert);border:0;text-align:left;border-radius:8px;padding:9px 12px;font-weight:600;font-size:.9rem}
+.alert.soft{background:var(--charge-bg);color:var(--charge)}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{border-radius:999px;padding:5px 12px;font-size:.85rem;font-weight:600}
+.chip[aria-pressed="true"]{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+.list{display:flex;flex-direction:column;border-top:1px solid var(--line)}
+.acct{display:flex;gap:12px;align-items:flex-start;justify-content:space-between;text-align:left;border:0;border-bottom:1px solid var(--line);border-radius:0;background:transparent;padding:12px 2px;font-weight:400;width:100%}
+.acct .l{min-width:0;display:flex;flex-direction:column;gap:2px}
+.acct .n{font-weight:600;overflow-wrap:anywhere}
+.acct .d{font-family:var(--mono);font-size:.78rem;color:var(--muted);overflow-wrap:anywhere}
+.acct .m{font-size:.8rem;color:var(--muted)}
+.acct .r{display:flex;flex-direction:column;gap:4px;align-items:flex-end;flex-shrink:0;max-width:46%}
+.pill{font-family:var(--mono);font-size:.75rem;border-radius:6px;padding:2px 7px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.pill.charge{background:var(--charge-bg);color:var(--charge)}
+.pill.q{background:var(--alert-bg);color:var(--alert)}
+.pill.off{background:var(--ok-bg);color:var(--ok)}
+.empty{padding:28px 8px;text-align:center;color:var(--muted)}
+textarea{min-height:110px;font-family:var(--mono);font-size:.8rem}
+</style>
+
+<div class="wrap">
+  <header>
+    <h1>Cuenta global</h1>
+    <span class="sync" id="sync"></span>
+    <button id="lockBtn" hidden>Bloquear</button>
+  </header>
+
+  <section class="panel" id="gate">
+    <h2 id="gateTitle">Conectando…</h2>
+    <p class="muted" id="gateMsg">Buscando tu libreta guardada.</p>
+    <form id="gateForm" class="grid2" hidden>
+      <label>Frase maestra<input id="pass" type="password" autocomplete="off" required></label>
+      <label id="pass2Wrap" hidden>Repite la frase<input id="pass2" type="password" autocomplete="off"></label>
+      <div class="row"><button class="primary" id="gateBtn" type="submit">Abrir</button></div>
+    </form>
+    <p class="err" id="gateErr" hidden></p>
+    <div class="row" id="pullWrap" hidden><button id="pullBtn">Traer mi libreta con mi wallet</button></div>
+    <div class="row" id="extGateWrap" hidden><button class="primary" id="extGateBtn">Vincular la extensión con mi wallet</button>
+      <span class="muted">No hace falta abrir la libreta aquí: la extensión sube la suya, cifrada.</span></div>
+    <details id="restoreWrap" hidden><summary>Restaurar un respaldo</summary>
+      <p class="muted">Escribe arriba la frase con que se creó el respaldo y luego elige el archivo. Sirve el respaldo del panel o de la extensión.</p>
+      <input id="restoreFile" type="file" accept=".json,application/json">
+    </details>
+    <p class="muted">Tu libreta se cifra en este dispositivo con la frase maestra antes de guardarse. La frase no se guarda en ningún lado. Si la pierdes, la libreta no se puede recuperar. Aquí no van contraseñas ni números completos de tarjeta.</p>
+  </section>
+
+  <section id="app" hidden>
+    <div class="wrap" style="padding:0">
+      <div class="stats">
+        <div class="stat"><b id="sTotal">0</b><span>cuentas</span></div>
+        <div class="stat"><b id="sCobran">0</b><span>con cobro o tarjeta</span></div>
+        <div class="stat"><b id="sClp">0</b><span>CLP al mes, anotado</span></div>
+        <div class="stat"><b id="sUsd">0</b><span>USD al mes, anotado</span></div>
+      </div>
+      <div class="alerts" id="alerts"></div>
+      <div class="row">
+        <button class="primary" id="addBtn">Agregar cuenta</button>
+        <button id="impBtn">Importar</button>
+        <button id="bakBtn">Descargar respaldo</button>
+      </div>
+      <input id="q" type="search" placeholder="Buscar por nombre o sitio" aria-label="Buscar">
+      <div class="chips" id="chips"></div>
+      <div class="list" id="list"></div>
+      <p class="muted" id="where"></p>
+      <div class="panel" id="walletPanel" hidden>
+        <div class="row"><h2 style="flex:1">Mi wallet <span class="muted" id="wAddr"></span></h2><button id="wRefresh">Actualizar</button></div>
+        <p class="muted">Stellar testnet. Se lee de la red; los pagos los firmas tú en tu wallet y AgentPey nunca tiene tu llave.</p>
+        <div class="stats" id="wSaldos"></div>
+        <div class="list" id="wMovs"></div>
+        <details id="wSendBox"><summary>Enviar un pago</summary>
+          <form id="wForm" class="grid2" style="margin-top:12px">
+            <label style="grid-column:1/-1">Para (dirección G… o nombre como vicente*agentpey.com)<input id="wDest" autocapitalize="off" spellcheck="false" maxlength="120" required></label>
+            <label>Monto<input id="wMonto" inputmode="decimal" required></label>
+            <label>Activo<select id="wActivo"><option>XLM</option><option>USDC</option></select></label>
+            <label style="grid-column:1/-1">Nota (opcional, se ve en la red)<input id="wMemo" maxlength="28"></label>
+            <div class="row"><button class="primary" type="submit" id="wPrep">Revisar</button></div>
+          </form>
+          <div id="wReview" hidden style="margin-top:12px;flex-direction:column;gap:10px">
+            <p id="wResumen"></p>
+            <div class="row"><button class="primary" id="wSign">Firmar en mi wallet y enviar</button><button id="wCancel">Cancelar</button></div>
+          </div>
+          <p class="err" id="wErr" hidden></p>
+          <p class="muted" id="wDone"></p>
+        </details>
+      </div>
+      <div class="panel" id="syncPanel" hidden>
+        <h2>Sincronizar con tu wallet</h2>
+        <p class="muted" id="syncTxt">Guarda una copia cifrada en agentpey.com, a nombre de tu wallet de Stellar. Así la abres en otro equipo y la extensión de Chrome queda al día. AgentPey no puede leerla: se abre solo con tu frase maestra, que nunca sale de este dispositivo.</p>
+        <div id="joinWrap" hidden>
+          <label>Frase de la libreta de la nube<input id="joinPass" type="password" autocomplete="off"></label>
+          <p class="muted">En la nube hay una libreta creada en otro equipo. Con su frase se juntan las dos; desde ahí esta usa esa frase.</p>
+        </div>
+        <p class="err" id="syncErr" hidden></p>
+        <div class="row">
+          <button class="primary" id="syncConnect">Conectar wallet</button>
+          <button id="joinGo" hidden>Juntar libretas</button>
+          <button id="syncNowBtn" hidden>Sincronizar ahora</button>
+          <button id="extLink" hidden>Vincular la extensión</button>
+          <button id="syncOff" hidden>Desconectar</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel" id="editor" hidden>
+    <h2 id="edTitle">Cuenta</h2>
+    <form id="edForm" class="grid2">
+      <label>Nombre<input id="fNombre" required maxlength="80"></label>
+      <label>Sitio<input id="fDominio" placeholder="ejemplo.com" maxlength="120" autocapitalize="off"></label>
+      <label>Correo o alias usado<input id="fCorreo" maxlength="120" autocapitalize="off"></label>
+      <label>Creada<input id="fCreada" type="date"></label>
+      <label>Último ingreso<input id="fIngreso" type="date"></label>
+      <label>Estado<select id="fEstado"><option value="activa">Activa</option><option value="cancelada">Cancelada</option></select></label>
+      <label>¿Tiene tarjeta?<select id="fTarjeta"><option value="?">No sé</option><option value="si">Sí</option><option value="no">No</option></select></label>
+      <label>Tarjeta, etiqueta<input id="fEtiqueta" placeholder="Mastercard Bci" maxlength="40"></label>
+      <label>Últimos 4 dígitos<input id="fUlt4" inputmode="numeric" maxlength="4" pattern="[0-9]{0,4}"></label>
+      <label>Monto<input id="fMonto" type="number" min="0" step="any"></label>
+      <label>Moneda<select id="fMoneda"><option>CLP</option><option>USD</option></select></label>
+      <label>Cada cuánto cobra<select id="fCiclo"><option value="">Sin anotar</option><option value="mensual">Mensual</option><option value="anual">Anual</option><option value="unico">Una vez</option></select></label>
+      <label style="grid-column:1/-1">Notas<input id="fNotas" maxlength="300"></label>
+    </form>
+    <p class="err" id="edErr" hidden></p>
+    <div class="row">
+      <button class="primary" id="edSave">Guardar</button>
+      <button id="edToday">Entré hoy</button>
+      <button id="edCancel">Cancelar</button>
+      <button class="danger" id="edDel">Eliminar</button>
+    </div>
+  </section>
+
+  <section class="panel" id="importer" hidden>
+    <h2>Importar cuentas</h2>
+    <p class="muted">Acepta el archivo de cuentas detectadas en tu Gmail y una exportación de Bitwarden en formato .json o .csv sin cifrar. De Bitwarden solo se leen el nombre, el sitio, el usuario y la fecha. Las contraseñas se descartan en este dispositivo y nunca se guardan. Borra el archivo de Bitwarden después de importarlo.</p>
+    <label>Archivo<input id="impFile" type="file" accept=".json,.csv,application/json,text/csv"></label>
+    <label>O pega aquí el contenido del archivo de Gmail<textarea id="impText"></textarea></label>
+    <p class="muted" id="impMsg"></p>
+    <div class="row"><button class="primary" id="impGo">Importar</button><button id="impClose">Cerrar</button></div>
+  </section>
+</div>
+
+<script>
+(function(){
+"use strict";
+var $=function(id){return document.getElementById(id)};
+var enc=new TextEncoder(), dec=new TextDecoder();
+function b64(u8){var s="";for(var i=0;i<u8.length;i++)s+=String.fromCharCode(u8[i]);return btoa(s)}
+function unb64(s){var b=atob(s),u=new Uint8Array(b.length);for(var i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u}
+var ITER=600000, iter=ITER;
+/* Lee las iteraciones del campo kdf del archivo, con límites, para abrir respaldos hechos con otro valor. */
+function iterOf(d){var m=/^PBKDF2-SHA256-(\d+)$/.exec(String(d&&d.kdf||""));var n=m?Number(m[1]):ITER;return n>=100000&&n<=5000000?n:0}
+async function deriveKey(pass,salt,it){
+  var km=await crypto.subtle.importKey("raw",enc.encode(pass),"PBKDF2",false,["deriveKey"]);
+  return crypto.subtle.deriveKey({name:"PBKDF2",salt:salt,iterations:it||ITER,hash:"SHA-256"},km,{name:"AES-GCM",length:256},false,["encrypt","decrypt"]);
+}
+async function seal(key,obj){
+  var iv=crypto.getRandomValues(new Uint8Array(12));
+  var ct=new Uint8Array(await crypto.subtle.encrypt({name:"AES-GCM",iv:iv},key,enc.encode(JSON.stringify(obj))));
+  return {iv:b64(iv),ct:b64(ct)};
+}
+async function unseal(key,box){
+  var pt=await crypto.subtle.decrypt({name:"AES-GCM",iv:unb64(box.iv)},key,unb64(box.ct));
+  return JSON.parse(dec.decode(pt));
+}
+
+/* ---------- datos ---------- */
+var FIELDS=["nombre","dominio","correo","creada","ultimoIngreso","tarjeta","tarjetaEtiqueta","ultimos4","monto","moneda","ciclo","ultimoCobro","estado","origen","notas"];
+function str(v,n){return (v==null?"":String(v)).slice(0,n)}
+function dateStr(v){v=str(v,10);return /^\d{4}-\d{2}-\d{2}$/.test(v)?v:""}
+function clean(a){
+  var m=Number(a.monto);
+  return {
+    id:str(a.id,40)||(Date.now().toString(36)+Math.random().toString(36).slice(2,8)),
+    nombre:str(a.nombre,80).trim(), dominio:str(a.dominio,120).trim().toLowerCase(), correo:str(a.correo,120).trim(),
+    creada:dateStr(a.creada), ultimoIngreso:dateStr(a.ultimoIngreso),
+    tarjeta:["si","no","?"].indexOf(a.tarjeta)>=0?a.tarjeta:"?",
+    tarjetaEtiqueta:str(a.tarjetaEtiqueta,40), ultimos4:str(a.ultimos4,4).replace(/\D/g,""),
+    monto:(a.monto===null||a.monto===""||a.monto===undefined||!isFinite(m)||m<0)?null:m,
+    moneda:a.moneda==="USD"?"USD":"CLP", ciclo:["mensual","anual","unico"].indexOf(a.ciclo)>=0?a.ciclo:"",
+    ultimoCobro:dateStr(a.ultimoCobro), estado:a.estado==="cancelada"?"cancelada":"activa",
+    origen:str(a.origen,20)||"manual", notas:str(a.notas,300), mod:isoStr(a.mod)
+  };
+}
+function isoStr(v){v=str(v,30);return /^\d{4}-\d{2}-\d{2}T[\d:.]+Z$/.test(v)?v:""}
+function nowIso(){return new Date().toISOString()}
+/* Misma regla que la extensión (lib/vault.js): por cuenta gana la editada más tarde; una borrada no vuelve si no se editó
+   después. Los datos personales (perfil, los llena la extensión) también por fecha. */
+function cleanPerfil(p){p=p||{};return {nombre:str(p.nombre,60).trim(),apellido:str(p.apellido,60).trim(),correo:str(p.correo,120).trim(),alias:p.alias!==false,mod:isoStr(p.mod)}}
+function cleanState(x){x=x&&typeof x==="object"?x:{};return {v:1,cuentas:Array.isArray(x.cuentas)?x.cuentas.map(clean):[],perfil:cleanPerfil(x.perfil),
+  borradas:(Array.isArray(x.borradas)?x.borradas:[]).filter(function(t){return t&&t.id}).map(function(t){return {id:str(t.id,40),at:isoStr(t.at)}})}}
+function merge(a,b){
+  a=cleanState(a);b=cleanState(b);var tombs={},items={},order=[];
+  a.borradas.concat(b.borradas).forEach(function(t){if(!tombs[t.id]||t.at>tombs[t.id])tombs[t.id]=t.at});
+  a.cuentas.concat(b.cuentas).forEach(function(c){if(!items[c.id]){items[c.id]=c;order.push(c.id)}else if(c.mod>items[c.id].mod)items[c.id]=c});
+  var cuentas=order.map(function(id){return items[id]}).filter(function(c){return !(tombs[c.id]&&tombs[c.id]>=c.mod)});
+  var borradas=Object.keys(tombs).map(function(id){return {id:id,at:tombs[id]}}).sort(function(x,y){return x.at<y.at?1:-1}).slice(0,1000);
+  var perfil=b.perfil.mod>a.perfil.mod||(!a.perfil.correo&&b.perfil.correo)?b.perfil:a.perfil;
+  return {v:1,cuentas:cuentas,perfil:perfil,borradas:borradas};
+}
+function host(u){
+  u=str(u,300).trim(); if(!u||/^androidapp:|^iosapp:/.test(u))return "";
+  try{return new URL(u.indexOf("://")>0?u:"https://"+u).hostname.replace(/^www\./,"").toLowerCase()}catch(e){return ""}
+}
+function parseCSV(t){
+  var rows=[],row=[],cur="",q=false;
+  for(var i=0;i<t.length;i++){var c=t[i];
+    if(q){ if(c==='"'){ if(t[i+1]==='"'){cur+='"';i++} else q=false } else cur+=c }
+    else if(c==='"')q=true; else if(c===","){row.push(cur);cur=""}
+    else if(c==="\n"){row.push(cur);rows.push(row);row=[];cur=""} else if(c!=="\r")cur+=c;
+  }
+  if(cur||row.length){row.push(cur);rows.push(row)}
+  return rows;
+}
+function parseImport(text){
+  text=text.replace(/^﻿/,"").trim();
+  if(!text)throw new Error("No hay nada que importar.");
+  if(text[0]==="{"||text[0]==="["){
+    var j; try{j=JSON.parse(text)}catch(e){throw new Error("El archivo no se pudo leer como JSON.")}
+    if(j&&j.encrypted)throw new Error("Esa exportación de Bitwarden está cifrada. Exporta en .json sin cifrar y borra el archivo después.");
+    if(j&&Array.isArray(j.items))return j.items.filter(function(i){return i&&i.login}).map(function(i){
+      var u=(i.login.uris&&i.login.uris[0]&&i.login.uris[0].uri)||"";
+      return clean({nombre:i.name,dominio:host(u),correo:i.login.username,creada:str(i.creationDate,10),tarjeta:"?",origen:"bitwarden"});
+    });
+    var arr=Array.isArray(j)?j:(j&&j.cuentas);
+    if(Array.isArray(arr))return arr.map(function(a){var c=clean(a||{});c.id=clean({}).id;return c});
+    throw new Error("No reconozco el formato del archivo.");
+  }
+  var rows=parseCSV(text), h=rows.shift()||[];
+  var iN=h.indexOf("name"), iU=h.indexOf("login_uri"), iL=h.indexOf("login_username"), iT=h.indexOf("type");
+  if(iN<0||iU<0)throw new Error("No reconozco el formato del archivo.");
+  return rows.filter(function(r){return r.length>iN&&(iT<0||r[iT]==="login")}).map(function(r){
+    return clean({nombre:r[iN],dominio:host(r[iU]),correo:iL>=0?r[iL]:"",tarjeta:"?",origen:"bitwarden"});
+  });
+}
+function keyOf(a){return a.dominio||("n:"+a.nombre.toLowerCase())}
+function monthly(a,cur){
+  if(a.estado!=="activa"||a.monto==null||a.moneda!==cur)return 0;
+  return a.ciclo==="mensual"?a.monto:a.ciclo==="anual"?a.monto/12:0;
+}
+function cobra(a){return a.estado==="activa"&&(a.tarjeta==="si"||(a.monto||0)>0)}
+function days(d){return d?Math.floor((Date.now()-new Date(d+"T12:00:00").getTime())/864e5):null}
+function fmt(n,cur){return new Intl.NumberFormat("es-CL",{maximumFractionDigits:cur==="USD"?2:0}).format(n)}
+
+/* ---------- almacenamiento ---------- */
+var store=null, key=null, salt=null, state=null, lastCt=null, writing=Promise.resolve(), unwatch=null;
+function withTimeout(p,ms){return Promise.race([p,new Promise(function(_,rej){setTimeout(function(){rej(new Error("timeout"))},ms)})])}
+async function initStore(){
+  var db=null,user=null,uid=null;
+  try{ if(window.claude&&window.claude.use){ var r=await Promise.all([window.claude.use("db"),window.claude.use("user")]); db=r[0]; user=r[1]; } }catch(e){}
+  try{ uid=user?await user.id():null }catch(e){}
+  if(db&&uid){
+    var ref=db.collection("data/users/"+uid).doc("boveda");
+    return {kind:"nube",
+      load:async function(){var s=await withTimeout(ref.get(),10000);return s.exists?s.data():null},
+      save:function(b){return ref.set(b)},
+      watch:function(cb){return ref.onSnapshot(function(s){if(s.exists&&!s.metadata.hasPendingWrites&&!s.metadata.fromCache)cb(s.data())},function(){})}};
+  }
+  return {kind:"local",
+    load:async function(){try{var r=localStorage.getItem("cg_boveda");return r?JSON.parse(r):null}catch(e){return null}},
+    save:async function(b){localStorage.setItem("cg_boveda",JSON.stringify(b))},
+    watch:function(){return function(){}}};
+}
+function setSync(t){$("sync").textContent=t}
+function persist(){
+  var snapshot=JSON.parse(JSON.stringify(state));
+  setSync("Guardando…");
+  writing=writing.then(async function(){
+    var box=await seal(key,snapshot);
+    var doc={v:1,kdf:"PBKDF2-SHA256-"+iter,salt:b64(salt),iv:box.iv,ct:box.ct,at:new Date().toISOString()};
+    if(doc.ct.length>180000)throw new Error("La libreta creció demasiado para guardarse.");
+    lastCt=doc.ct; await store.save(doc); setSync("Guardado");
+  }).catch(function(e){setSync("No se pudo guardar. Revisa la conexión y vuelve a intentar.")});
+  if(!quietSync)cloudSoon();
+  return writing;
+}
+function localDoc(){return seal(key,state).then(function(box){return {v:1,kdf:"PBKDF2-SHA256-"+iter,salt:b64(salt),iv:box.iv,ct:box.ct,at:nowIso()}})}
+
+/* ---------- sincronía con la wallet (solo en agentpey.com/cuenta) ----------
+   El servidor guarda la libreta ya cifrada, a nombre de la wallet que firmó; la sesión es un token de 30 días. */
+var quietSync=false, cloudTimer=null, hasExt=false;
+function canCloud(){return !!window.AgentpeyWallet&&store&&store.kind==="local"}
+function cloud(){try{return JSON.parse(localStorage.getItem("cg_sync")||"null")}catch(e){return null}}
+function setCloud(v){try{if(v)localStorage.setItem("cg_sync",JSON.stringify(v));else localStorage.removeItem("cg_sync")}catch(e){}}
+function shortAddr(a){return a?a.slice(0,4)+"…"+a.slice(-4):""}
+async function apiCall(method,path,token,body){
+  var h={"content-type":"application/json"};if(token)h.authorization="Bearer "+token;
+  var r=await fetch(path,{method:method,headers:h,body:body?JSON.stringify(body):undefined,cache:"no-store"});
+  var j={};try{j=await r.json()}catch(e){}
+  return {status:r.status,body:j};
+}
+async function walletSignIn(){
+  var ch=await apiCall("POST","/api/wallet/challenge");
+  if(ch.status!==200)throw new Error("No se pudo pedir el desafío a agentpey.com.");
+  var address=(await AgentpeyWallet.connect()).address;
+  var sig=(await AgentpeyWallet.signMessage(ch.body.message,address)).signature;
+  var r=await apiCall("POST","/api/cuenta/sesion",null,{address:address,nonce:ch.body.nonce,signature:sig});
+  if(r.status!==200)throw new Error(r.body.message||"La wallet no se pudo verificar.");
+  var c={token:r.body.token,address:r.body.address,expira:r.body.expira};setCloud(c);return c;
+}
+function walletErr(e){var d=window.AgentpeyWallet&&AgentpeyWallet.describe;try{if(d)return d(e)}catch(x){}return e&&e.message||"No se pudo conectar la wallet."}
+function cloudSoon(ms){if(!canCloud()||!cloud()||!key)return;clearTimeout(cloudTimer);cloudTimer=setTimeout(function(){cloudSync().catch(function(){})},ms==null?2000:ms)}
+var syncing=Promise.resolve();
+function cloudSync(){syncing=syncing.then(cloudSyncOnce,cloudSyncOnce);return syncing}
+async function cloudSyncOnce(){
+  var c=cloud();if(!c||!key)return;
+  for(var i=0;i<3;i++){
+    var got=await apiCall("GET","/api/cuenta/boveda",c.token);
+    if(got.status===401){setCloud(null);syncView("La sesión de la wallet venció. Conéctala otra vez.");return}
+    if(got.status!==200){syncView("agentpey.com respondió "+got.status+". Se reintenta al guardar.");return}
+    var remote=got.body.doc,rev=got.body.rev||0,changedRemote=true;
+    if(remote){
+      if(remote.salt!==b64(salt)||iterOf(remote)!==iter){syncView("",true);return}
+      var rs;try{rs=cleanState(await unseal(key,remote))}catch(e){syncView("La copia de la nube no abre con tu frase.");return}
+      var m=merge(state,rs);changedRemote=JSON.stringify(m)!==JSON.stringify(rs);
+      if(JSON.stringify(m)!==JSON.stringify(cleanState(state))){state=m;quietSync=true;await persist();quietSync=false;render()}
+    }
+    if(!changedRemote){c.at=nowIso();setCloud(c);syncView();return}
+    var put=await apiCall("PUT","/api/cuenta/boveda",c.token,{doc:await localDoc(),rev:rev});
+    if(put.status===200){c.at=nowIso();setCloud(c);syncView();return}
+    if(put.status!==409){syncView("No se pudo subir ("+put.status+").");return}
+  }
+}
+function syncView(error,needJoin){
+  if(!canCloud()){$("syncPanel").hidden=true;return}
+  var c=cloud();$("syncPanel").hidden=false;
+  $("syncConnect").hidden=!!c;$("syncNowBtn").hidden=!c||!!needJoin;$("syncOff").hidden=!c;$("extLink").hidden=!c||!hasExt;
+  $("joinWrap").hidden=!needJoin;$("joinGo").hidden=!needJoin;
+  $("syncErr").hidden=!error;$("syncErr").textContent=error||"";
+  if(c)$("syncTxt").textContent=needJoin?"Conectada a la wallet "+shortAddr(c.address)+". Falta juntar las libretas."
+    :"Sincronizada con la wallet "+shortAddr(c.address)+(c.at?", "+new Date(c.at).toLocaleTimeString("es-CL",{hour:"2-digit",minute:"2-digit"}):"")+". La copia en agentpey.com está cifrada con tu frase.";
+}
+async function joinWithPhrase(){
+  var c=cloud();if(!c)return;
+  var got=await apiCall("GET","/api/cuenta/boveda",c.token);if(got.status!==200||!got.body.doc){syncView("No pude leer la copia de la nube.",true);return}
+  var d=got.body.doc,it=iterOf(d);if(!it){syncView("No reconozco el cifrado de la copia de la nube.",true);return}
+  var s2=unb64(d.salt),k2=await deriveKey($("joinPass").value,s2,it),rs;
+  try{rs=cleanState(await unseal(k2,d))}catch(e){syncView("Esa frase no abre la copia de la nube.",true);return}
+  $("joinPass").value="";
+  state=merge(state,rs);salt=s2;key=k2;iter=it;quietSync=true;await persist();quietSync=false;render();
+  var put=await apiCall("PUT","/api/cuenta/boveda",c.token,{doc:await localDoc(),rev:got.body.rev});
+  if(put.status===200){c.at=nowIso();setCloud(c);syncView()}else cloudSoon(0);
+}
+window.addEventListener("message",function(e){
+  if(e.source!==window||e.origin!==location.origin||!e.data)return;
+  if(e.data.cg==="extension"){hasExt=true;if(key)syncView();else $("extGateWrap").hidden=!canCloud()}
+  if(e.data.cg==="vinculada")setSync(e.data.ok?"Extensión vinculada: se sincroniza sola.":"La extensión no aceptó el vínculo.");
+});
+try{window.postMessage({cg:"hola"},location.origin)}catch(e){}
+$("syncConnect").addEventListener("click",async function(){
+  $("syncErr").hidden=true;this.disabled=true;
+  try{await walletSignIn();syncView();await cloudSync();walletView();if(location.hash==="#vincular"&&hasExt)$("extLink").click()}
+  catch(e){syncView(walletErr(e))}finally{this.disabled=false}
+});
+$("syncNowBtn").addEventListener("click",function(){setSync("Sincronizando…");cloudSync().then(function(){setSync("")})});
+$("joinGo").addEventListener("click",function(){joinWithPhrase().catch(function(){syncView("No se pudieron juntar.",true)})});
+$("joinPass").addEventListener("keydown",function(e){if(e.key==="Enter")$("joinGo").click()});
+$("extLink").addEventListener("click",function(){var c=cloud();if(c)window.postMessage({cg:"vincular",token:c.token,address:c.address},location.origin)});
+$("syncOff").addEventListener("click",async function(){var c=cloud();if(c){try{await apiCall("DELETE","/api/cuenta/sesion",c.token)}catch(e){}}setCloud(null);syncView();walletView()});
+$("extGateBtn").addEventListener("click",async function(){
+  $("gateErr").hidden=true;this.disabled=true;
+  try{var c=cloud()||await walletSignIn();window.postMessage({cg:"vincular",token:c.token,address:c.address},location.origin);
+    $("gateTitle").textContent="Extensión vinculada";$("gateMsg").textContent="La extensión sube tu libreta cifrada y se mantiene al día sola. Puedes cerrar esta pestaña.";}
+  catch(e){gateErr(walletErr(e))}finally{this.disabled=false}
+});
+/* ---------- mi wallet (T212, T213) ---------- */
+/* Links (no cargas) al explorador de la red, para ver cada pago. */
+var EXPLORER_TX="https://stellar.expert/explorer/testnet/tx/";
+function shortG(a){return a&&a.length>12?a.slice(0,4)+"…"+a.slice(-4):a||""}
+function num(x){var n=Number(x);return isFinite(n)?new Intl.NumberFormat("es-CL",{maximumFractionDigits:7}).format(n):x}
+function wErr(t){$("wErr").textContent=t||"";$("wErr").hidden=!t}
+async function walletView(){
+  var c=cloud();if(!canCloud()||!c||!key){$("walletPanel").hidden=true;return}
+  $("walletPanel").hidden=false;$("wAddr").textContent=shortG(c.address);
+  var r;try{r=await apiCall("GET","/api/cuenta/wallet",c.token)}catch(e){$("wSaldos").textContent="No se pudo leer la wallet.";return}
+  if(r.status===401){setCloud(null);syncView("La sesión de la wallet venció. Conéctala otra vez.");$("walletPanel").hidden=true;return}
+  var sl=$("wSaldos"),ml=$("wMovs");sl.textContent="";ml.textContent="";
+  if(r.status!==200){sl.textContent="No se pudo leer la wallet ("+r.status+").";return}
+  if(!r.body.existe){sl.appendChild(el("p","muted","Tu wallet todavía no existe en testnet: necesita recibir XLM primero."));return}
+  r.body.saldos.forEach(function(b){var d=el("div","stat");d.appendChild(el("b",null,num(b.monto)));d.appendChild(el("span",null,b.activo+(b.emisor&&b.activo!=="USDC"?" "+shortG(b.emisor):"")));sl.appendChild(d)});
+  if(!r.body.movimientos.length)ml.appendChild(el("div","empty","Sin movimientos todavía."));
+  r.body.movimientos.forEach(function(m){
+    var a=document.createElement("a");a.className="acct";a.href=EXPLORER_TX+m.tx;a.target="_blank";a.rel="noopener";a.style.textDecoration="none";a.style.color="inherit";
+    var l=el("span","l"),rr=el("span","r");
+    l.appendChild(el("span","n",(m.tipo==="recibido"?"Recibido de ":"Enviado a ")+shortG(m.contraparte)));
+    l.appendChild(el("span","m",new Date(m.fecha).toLocaleString("es-CL",{dateStyle:"medium",timeStyle:"short"})));
+    rr.appendChild(el("span","pill "+(m.tipo==="recibido"?"off":"charge"),(m.tipo==="recibido"?"+":"−")+num(m.monto)+" "+m.activo));
+    a.appendChild(l);a.appendChild(rr);ml.appendChild(a);
+  });
+}
+var prepared=null;
+$("wRefresh").addEventListener("click",walletView);
+$("wForm").addEventListener("submit",async function(ev){
+  ev.preventDefault();wErr("");$("wDone").textContent="";var c=cloud();if(!c)return;
+  var monto=$("wMonto").value.trim().replace(/\s/g,"").replace(",",".");
+  $("wPrep").disabled=true;
+  try{
+    var r=await apiCall("POST","/api/cuenta/pago/preparar",c.token,{destino:$("wDest").value.trim(),monto:monto,activo:$("wActivo").value,memo:$("wMemo").value||undefined});
+    if(r.status!==200){wErr(r.body.message||"No se pudo preparar el pago.");return}
+    prepared=r.body;var x=r.body.resumen;
+    $("wResumen").textContent="Vas a enviar "+num(x.monto)+" "+x.activo+" a "+(x.nombre?x.nombre+" ("+shortG(x.destino)+")":x.destino)+(x.creaCuenta?". Esa cuenta no existe todavía: este pago la crea":"")+(x.memo?". Nota: "+x.memo:"")+". Comisión de la red: "+x.comision+". Red: testnet. Tu wallet te va a mostrar lo mismo antes de firmar.";
+    $("wForm").hidden=true;$("wReview").hidden=false;$("wReview").style.display="flex";
+  }catch(e){wErr("No se pudo preparar el pago.")}finally{$("wPrep").disabled=false}
+});
+$("wCancel").addEventListener("click",function(){prepared=null;$("wReview").hidden=true;$("wForm").hidden=false});
+$("wSign").addEventListener("click",async function(){
+  var c=cloud();if(!c||!prepared)return;wErr("");this.disabled=true;
+  try{
+    var w=await AgentpeyWallet.connect();
+    if(w.walletId==="lobstr"){wErr("LOBSTR no puede firmar transacciones de testnet. Usa Varial (Freighter) o xBull.");return}
+    if(w.address!==c.address){wErr("Esa wallet es "+shortG(w.address)+". El pago sale de "+shortG(c.address)+": conecta esa.");return}
+    var signed=await AgentpeyWallet.signTransaction(prepared.xdr,w.address);
+    var r=await apiCall("POST","/api/cuenta/pago/enviar",c.token,{xdr:signed});
+    if(r.status!==200){wErr(r.body.message||"La red rechazó el pago.");return}
+    prepared=null;$("wReview").hidden=true;$("wForm").hidden=false;$("wForm").reset();
+    $("wDone").textContent="";var a=document.createElement("a");a.href=r.body.ver;a.target="_blank";a.rel="noopener";a.textContent="Pago enviado. Ver en la red ("+r.body.hash.slice(0,8)+"…)";$("wDone").appendChild(a);
+    walletView();
+  }catch(e){wErr(walletErr(e))}finally{this.disabled=false}
+});
+
+/* En un equipo nuevo: trae la libreta cifrada de la nube y pide la frase para abrirla. */
+$("pullBtn").addEventListener("click",async function(){
+  $("gateErr").hidden=true;this.disabled=true;
+  try{
+    var c=cloud()||await walletSignIn();
+    var got=await apiCall("GET","/api/cuenta/boveda",c.token);
+    if(got.status!==200)throw new Error(got.body.message||"No se pudo leer la nube.");
+    if(!got.body.doc){gateErr("Esa wallet no tiene una libreta guardada todavía. Crea una aquí y conéctala después.");return}
+    await store.save(got.body.doc);existing=got.body.doc;showGate();setSync("Libreta traída de la nube. Escribe tu frase.");
+  }catch(e){gateErr(walletErr(e))}finally{this.disabled=false}
+});
+async function onRemote(doc){
+  if(!key||!doc||doc.ct===lastCt)return;
+  if(doc.salt!==b64(salt)){lock();return}
+  try{state=await unseal(key,doc);lastCt=doc.ct;render();setSync("Actualizado desde otro dispositivo")}catch(e){}
+}
+
+/* ---------- puerta ---------- */
+var existing=null;
+async function boot(){
+  store=await initStore();
+  try{existing=await store.load()}catch(e){
+    $("gateTitle").textContent="No se pudo leer tu libreta";
+    $("gateMsg").textContent="Revisa la conexión y vuelve a abrir la página.";return;
+  }
+  showGate();
+}
+function showGate(){
+  $("gate").hidden=false;$("app").hidden=true;$("editor").hidden=true;$("importer").hidden=true;$("lockBtn").hidden=true;
+  $("gateForm").hidden=false;$("gateErr").hidden=true;$("pass").value="";$("pass2").value="";
+  if(existing){$("gateTitle").textContent="Abre tu libreta";$("gateMsg").textContent="Escribe tu frase maestra.";$("pass2Wrap").hidden=true;$("gateBtn").textContent="Abrir"}
+  else{$("gateTitle").textContent="Crea tu libreta";$("gateMsg").textContent="Elige una frase maestra de al menos 12 caracteres. Guárdala en Bitwarden. Si ya tenías una libreta, restaura tu respaldo abajo.";$("pass2Wrap").hidden=false;$("gateBtn").textContent="Crear"}
+  $("restoreWrap").hidden=!!existing;$("restoreFile").value="";$("pullWrap").hidden=!!existing||!canCloud();
+  setSync("");
+}
+function gateErr(t){$("gateErr").textContent=t;$("gateErr").hidden=false}
+$("gateForm").addEventListener("submit",async function(ev){
+  ev.preventDefault();$("gateErr").hidden=true;
+  var p=$("pass").value;
+  if(!crypto||!crypto.subtle){gateErr("Este navegador no permite cifrar aquí.");return}
+  $("gateBtn").disabled=true;
+  try{
+    if(existing){
+      var it=iterOf(existing);if(!it){gateErr("No reconozco el cifrado de esta libreta.");return}
+      salt=unb64(existing.salt);var k=await deriveKey(p,salt,it);iter=it;
+      try{state=await unseal(k,existing)}catch(e){gateErr("Frase incorrecta.");return}
+      key=k;lastCt=existing.ct;
+    }else{
+      if(p.length<12){gateErr("La frase debe tener al menos 12 caracteres.");return}
+      if(p!==$("pass2").value){gateErr("Las dos frases no coinciden.");return}
+      iter=ITER;salt=crypto.getRandomValues(new Uint8Array(16));key=await deriveKey(p,salt,iter);state={v:1,cuentas:[]};await persist();
+    }
+    if(!state||!Array.isArray(state.cuentas))state={v:1,cuentas:[]};
+    enterApp();
+  }finally{$("gateBtn").disabled=false}
+});
+function enterApp(){
+  $("pass").value="";$("pass2").value="";
+  $("gate").hidden=true;$("app").hidden=false;$("lockBtn").hidden=false;
+  if(unwatch)unwatch();unwatch=store.watch(onRemote);
+  syncView();cloudSoon(0);walletView();
+  $("where").textContent=store.kind==="nube"?"Guardada cifrada en tu espacio privado de esta página. Se sincroniza entre tus dispositivos.":"Guardada cifrada solo en este navegador. Descarga un respaldo de vez en cuando.";
+  render();
+}
+/* Restaurar: el archivo es el mismo documento cifrado {v,kdf,salt,iv,ct}. Se abre con la frase antes de guardarlo. */
+$("restoreFile").addEventListener("change",function(){
+  var f=this.files&&this.files[0];$("gateErr").hidden=true;if(!f)return;
+  if(existing){gateErr("Ya hay una libreta aquí.");return}
+  if(f.size>2e6){gateErr("Ese archivo es muy grande para ser un respaldo.");this.value="";return}
+  var p=$("pass").value;if(!p){gateErr("Primero escribe arriba la frase del respaldo.");this.value="";return}
+  var input=this,r=new FileReader();
+  r.onload=async function(){
+    input.value="";
+    var d;try{d=JSON.parse(String(r.result))}catch(e){gateErr("No es un respaldo de Cuenta global.");return}
+    if(!d||typeof d.salt!=="string"||typeof d.iv!=="string"||typeof d.ct!=="string"){gateErr("No es un respaldo de Cuenta global.");return}
+    $("gateBtn").disabled=true;
+    try{
+      var it=iterOf(d);if(!it){gateErr("No reconozco el cifrado de ese respaldo.");return}
+      var s=unb64(d.salt),k=await deriveKey(p,s,it),st;
+      try{st=await unseal(k,d)}catch(e){gateErr("La frase no abre ese respaldo.");return}
+      if(!st||!Array.isArray(st.cuentas))st={v:1,cuentas:[]};
+      st.cuentas=st.cuentas.map(clean);
+      salt=s;key=k;iter=it;state=st;await persist();
+      existing={salt:d.salt};enterApp();setSync("Respaldo restaurado: "+state.cuentas.length+" cuentas");
+    }catch(e){gateErr("No se pudo leer el respaldo.")}
+    finally{$("gateBtn").disabled=false}
+  };
+  r.onerror=function(){gateErr("No se pudo leer el archivo.")};
+  r.readAsText(f);
+});
+$("bakBtn").addEventListener("click",async function(){
+  try{
+    await persist();
+    var box=await seal(key,state);
+    var doc={v:1,kdf:"PBKDF2-SHA256-"+iter,salt:b64(salt),iv:box.iv,ct:box.ct,at:new Date().toISOString()};
+    var url=URL.createObjectURL(new Blob([JSON.stringify(doc)],{type:"application/json"}));
+    var a=document.createElement("a");a.href=url;a.download="cuenta-global-respaldo-"+new Date().toISOString().slice(0,10)+".json";document.body.appendChild(a);a.click();a.remove();
+    setTimeout(function(){URL.revokeObjectURL(url)},3000);
+    setSync("Respaldo descargado, cifrado con tu frase");
+  }catch(e){setSync("No se pudo crear el respaldo")}
+});
+function lock(){
+  key=null;state=null;salt=null;if(unwatch){unwatch();unwatch=null}$("syncPanel").hidden=true;$("walletPanel").hidden=true;
+  store.load().then(function(b){existing=b;showGate()},function(){showGate()});
+}
+$("lockBtn").addEventListener("click",lock);
+
+/* ---------- vista ---------- */
+var filter="todas", FILTERS=[["todas","Todas"],["cobran","Cobran"],["revisar","Por revisar"],["canceladas","Canceladas"]];
+function el(tag,cls,text){var e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e}
+function needsReview(a){return a.estado==="activa"&&(a.tarjeta==="?"||(a.tarjeta==="si"&&(a.monto==null||!a.ciclo)))}
+function matches(a){
+  var q=$("q").value.trim().toLowerCase();
+  if(q&&(a.nombre+" "+a.dominio+" "+a.correo).toLowerCase().indexOf(q)<0)return false;
+  if(filter==="cobran")return cobra(a);
+  if(filter==="revisar")return needsReview(a);
+  if(filter==="canceladas")return a.estado==="cancelada";
+  return a.estado!=="cancelada";
+}
+function render(){
+  var c=state.cuentas, act=c.filter(function(a){return a.estado==="activa"});
+  $("sTotal").textContent=act.length;
+  $("sCobran").textContent=act.filter(cobra).length;
+  $("sClp").textContent=fmt(c.reduce(function(s,a){return s+monthly(a,"CLP")},0),"CLP");
+  $("sUsd").textContent=fmt(c.reduce(function(s,a){return s+monthly(a,"USD")},0),"USD");
+
+  var al=$("alerts");al.textContent="";
+  act.filter(cobra).forEach(function(a){
+    var d=days(a.ultimoIngreso);
+    if(d!==null&&d>60){var b=el("button","alert","Sin uso hace "+d+" días y cobrando: "+a.nombre);b.addEventListener("click",function(){openEditor(a.id)});al.appendChild(b)}
+  });
+  var noLog=act.filter(function(a){return cobra(a)&&!a.ultimoIngreso}).length, rev=act.filter(needsReview).length;
+  if(noLog){var b1=el("button","alert soft",noLog+" cuentas cobran y no tienen anotado tu último ingreso");b1.addEventListener("click",function(){setFilter("cobran")});al.appendChild(b1)}
+  if(rev){var b2=el("button","alert soft",rev+" cuentas con datos de cobro por completar");b2.addEventListener("click",function(){setFilter("revisar")});al.appendChild(b2)}
+
+  var ch=$("chips");ch.textContent="";
+  FILTERS.forEach(function(f){var b=el("button","chip",f[1]);b.setAttribute("aria-pressed",String(filter===f[0]));b.addEventListener("click",function(){setFilter(f[0])});ch.appendChild(b)});
+
+  var list=$("list");list.textContent="";
+  var rows=c.filter(matches).sort(function(a,b){return (cobra(b)-cobra(a))||a.nombre.localeCompare(b.nombre,"es")});
+  if(!c.length){list.appendChild(el("div","empty","Tu libreta está vacía. Agrega una cuenta a mano o importa las que se detectaron en tu Gmail."));return}
+  if(!rows.length){list.appendChild(el("div","empty","Ninguna cuenta coincide con este filtro."));return}
+  rows.forEach(function(a){
+    var b=el("button","acct"), l=el("span","l"), r=el("span","r");
+    l.appendChild(el("span","n",a.nombre));
+    if(a.dominio)l.appendChild(el("span","d",a.dominio));
+    l.appendChild(el("span","m","Creada "+(a.creada||"sin fecha")+" · Último ingreso "+(a.ultimoIngreso||"sin anotar")));
+    if(a.monto!=null&&a.monto>0)r.appendChild(el("span","pill charge",a.moneda+" "+fmt(a.monto,a.moneda)+(a.ciclo==="mensual"?" / mes":a.ciclo==="anual"?" / año":"")));
+    if(a.tarjeta==="si")r.appendChild(el("span","pill charge","Tarjeta"+(a.ultimos4?" ••"+a.ultimos4:"")));
+    else if(a.tarjeta==="?")r.appendChild(el("span","pill q","¿Tarjeta?"));
+    if(a.estado==="cancelada")r.appendChild(el("span","pill off","Cancelada"));
+    b.appendChild(l);b.appendChild(r);b.addEventListener("click",function(){openEditor(a.id)});list.appendChild(b);
+  });
+}
+function setFilter(f){filter=f;render()}
+$("q").addEventListener("input",render);
+
+/* ---------- editor ---------- */
+var editing=null, delArmed=false;
+function openEditor(id){
+  var a=id?state.cuentas.filter(function(x){return x.id===id})[0]:null;
+  editing=a?a.id:null;delArmed=false;$("edDel").textContent="Eliminar";$("edDel").hidden=!a;$("edErr").hidden=true;
+  $("edTitle").textContent=a?"Editar cuenta":"Nueva cuenta";
+  a=a||clean({});
+  $("fNombre").value=a.nombre;$("fDominio").value=a.dominio;$("fCorreo").value=a.correo;$("fCreada").value=a.creada;$("fIngreso").value=a.ultimoIngreso;
+  $("fEstado").value=a.estado;$("fTarjeta").value=a.tarjeta;$("fEtiqueta").value=a.tarjetaEtiqueta;$("fUlt4").value=a.ultimos4;
+  $("fMonto").value=a.monto==null?"":a.monto;$("fMoneda").value=a.moneda;$("fCiclo").value=a.ciclo;$("fNotas").value=a.notas;
+  $("app").hidden=true;$("importer").hidden=true;$("editor").hidden=false;$("editor").scrollIntoView();
+}
+function closeEditor(){$("editor").hidden=true;$("app").hidden=false}
+function readForm(){
+  var prev=editing?state.cuentas.filter(function(x){return x.id===editing})[0]:{};
+  return clean({id:editing||undefined,nombre:$("fNombre").value,dominio:host($("fDominio").value)||$("fDominio").value,correo:$("fCorreo").value,creada:$("fCreada").value,
+    ultimoIngreso:$("fIngreso").value,estado:$("fEstado").value,tarjeta:$("fTarjeta").value,tarjetaEtiqueta:$("fEtiqueta").value,ultimos4:$("fUlt4").value,
+    monto:$("fMonto").value,moneda:$("fMoneda").value,ciclo:$("fCiclo").value,notas:$("fNotas").value,ultimoCobro:prev.ultimoCobro,origen:prev.origen||"manual",mod:nowIso()});
+}
+function saveEditor(){
+  var a=readForm();
+  if(!a.nombre){$("edErr").textContent="Falta el nombre.";$("edErr").hidden=false;return}
+  if(/\d{12,}/.test(($("fNotas").value+$("fEtiqueta").value).replace(/[\s-]/g,""))){$("edErr").textContent="Eso parece un número completo de tarjeta. Anota solo los últimos 4 dígitos.";$("edErr").hidden=false;return}
+  if(editing)state.cuentas=state.cuentas.map(function(x){return x.id===editing?a:x});else state.cuentas.push(a);
+  persist();closeEditor();render();
+}
+$("edForm").addEventListener("submit",function(ev){ev.preventDefault();saveEditor()});
+$("edSave").addEventListener("click",saveEditor);
+$("edCancel").addEventListener("click",closeEditor);
+$("edToday").addEventListener("click",function(){$("fIngreso").value=new Date().toISOString().slice(0,10)});
+$("edDel").addEventListener("click",function(){
+  if(!delArmed){delArmed=true;$("edDel").textContent="Confirmar: eliminar";return}
+  state.cuentas=state.cuentas.filter(function(x){return x.id!==editing});
+  if(!Array.isArray(state.borradas))state.borradas=[];state.borradas.unshift({id:editing,at:nowIso()});
+  persist();closeEditor();render();
+});
+$("addBtn").addEventListener("click",function(){openEditor(null)});
+
+/* ---------- importar ---------- */
+$("impBtn").addEventListener("click",function(){$("app").hidden=true;$("importer").hidden=false;$("impMsg").textContent="";$("impText").value="";$("impFile").value=""});
+$("impClose").addEventListener("click",function(){$("importer").hidden=true;$("app").hidden=false});
+function doImport(text){
+  var items;try{items=parseImport(text)}catch(e){$("impMsg").textContent=e.message;return}
+  var have={};state.cuentas.forEach(function(a){have[keyOf(a)]=1});
+  var added=0,skipped=0;
+  items.forEach(function(a){if(!a.nombre&&!a.dominio)return;if(!a.nombre)a.nombre=a.dominio;var k=keyOf(a);if(have[k]){skipped++;return}have[k]=1;a.mod=nowIso();state.cuentas.push(a);added++});
+  if(added)persist();render();
+  $("impMsg").textContent="Se agregaron "+added+" cuentas. "+skipped+" ya estaban en tu libreta.";
+}
+$("impGo").addEventListener("click",function(){
+  var f=$("impFile").files&&$("impFile").files[0];
+  if(f){var r=new FileReader();r.onload=function(){doImport(String(r.result));$("impFile").value=""};r.onerror=function(){$("impMsg").textContent="No se pudo leer el archivo."};r.readAsText(f)}
+  else doImport($("impText").value);
+});
+
+window.__cg={parseImport:parseImport,clean:clean,monthly:monthly,merge:merge};
+boot();
+})();
+</script>
